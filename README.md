@@ -145,26 +145,6 @@ Set these in the environment (a template is in `.env.example`).
 | `/export.csv`, `/export.xlsx` | Exports. Accept `status` and `q` |
 | `/health` | Database check (HTTP 503 if unreachable) |
 
-<details>
-<summary>🐛 Problems found and fixed in this version</summary>
-
-<br>
-
-- **The tests ran against the real database.** They shared `data/app.db` with the running app, so results depended on what you had uploaded. Each test now gets an in-memory database.
-- **Uploads failed silently or crashed.** A non-PDF or a repeated file was skipped with no message, and a damaged PDF could end in an error page. Every file now gets a result and a reason, and there is a size limit.
-- **False duplicates.** The match used `ILIKE` with the vendor and number as the pattern, so `_` and `%` acted as wildcards and different invoices matched. Case and punctuation differences were missed. The match is now exact on a normalized key.
-- **European amounts were misread.** `2.150,00` came out as `2.15` or not at all, an amount without cents was ignored, and `Total (USD): 1,234.50` was not recognized.
-- **A wrong total could be approved automatically.** Confidence only counted which fields were present. Totals that do not add up now lower it and send the invoice to review.
-- **Dates were stored as typed.** `07/22/2026` and `22.07.2026` could not be compared, and an ambiguous `03/04/2026` was accepted without a word. Dates are now ISO, and ambiguous ones are flagged.
-- **All amounts were shown with a dollar sign and added together.** Value is now summed per currency, without duplicates and rejected invoices.
-- **The reviewer could not see the original PDF.** Files were stored under random names that were never linked to the record. They are now stored by hash and shown next to the fields.
-- **The edit form returned a server error on a typo** and accepted any status. It now explains each problem and keeps what you typed.
-- **Formula injection.** A vendor named `=HYPERLINK(...)` in a PDF became a live formula in the Excel or CSV export.
-- **The Docker image seeded demo data at build time**, which the mounted volume then hid. `seed_demo.py` erased the database without asking, and `run.py` listened on every interface with auto-reload on.
-- **Older databases broke on the new `issues_json` column.** Missing columns are now added on start.
-
-</details>
-
 ## 🧪 Tests
 
 ```bash
